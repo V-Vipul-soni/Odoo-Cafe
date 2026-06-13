@@ -8,18 +8,12 @@ import { formatPrice } from '../../utils/format';
 import CartItem from './CartItem';
 import CustomerAssign from './CustomerAssign';
 import toast from 'react-hot-toast';
-
+import CouponInput from './CouponInput';
 export default function Cart() {
   const navigate = useNavigate();
   const cart = useCart();
   const [showClearConfirm, setShowClearConfirm] = useState(false);
 
-  // MOCK COUPON INPUT COMPONENT FOR NOW
-  const CouponInput = () => (
-    <div className="text-xs text-slate-400 italic px-4 py-2 border border-dashed border-slate-200 rounded-lg text-center bg-slate-50">
-      Coupon module pending...
-    </div>
-  );
 
   const sendOrderMut = useMutation({
     mutationFn: async () => {

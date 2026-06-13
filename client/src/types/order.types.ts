@@ -27,5 +27,7 @@ export interface Order {
   grandTotal: string | number;
   createdAt: string;
   items?: OrderItem[];
+  couponId?: string | null;
+  coupon?: { id: string, code: string } | null;
   createdBy?: { name: string };
 }

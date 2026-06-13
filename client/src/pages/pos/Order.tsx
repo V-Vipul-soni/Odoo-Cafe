@@ -43,7 +43,15 @@ export default function Order() {
             quantity: i.quantity,
             taxRate: parseFloat(i.product.taxRate.toString())
           }));
-          cart.dispatch({ type: 'LOAD_EXISTING_ORDER', payload: { orderId: draft.id, items: itemsToLoad } });
+          cart.dispatch({ 
+            type: 'LOAD_EXISTING_ORDER', 
+            payload: { 
+              orderId: draft.id, 
+              items: itemsToLoad,
+              couponCode: draft.coupon?.code || null,
+              discountAmount: parseFloat(draft.discountTotal?.toString() || '0')
+            } 
+          });
           
           if (draft.customer) {
             cart.dispatch({ type: 'SET_CUSTOMER', payload: { id: draft.customer.id, name: draft.customer.name } });

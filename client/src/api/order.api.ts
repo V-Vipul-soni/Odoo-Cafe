@@ -30,5 +30,9 @@ export const orderApi = {
   cancel: async (id: string): Promise<Order> => {
     const res = await api.post(`/orders/${id}/cancel`);
     return res.data.data;
+  },
+  applyCoupon: async (id: string, code: string): Promise<Order> => {
+    const res = await api.patch(`/orders/${id}/apply-coupon`, { code });
+    return res.data.data;
   }
 };

@@ -23,7 +23,7 @@ export interface CartState {
 
 type Action =
   | { type: 'SET_TABLE'; payload: { tableId: string; tableName: string } }
-  | { type: 'LOAD_EXISTING_ORDER'; payload: { orderId: string; items: CartItem[] } }
+  | { type: 'LOAD_EXISTING_ORDER'; payload: { orderId: string; items: CartItem[]; couponCode?: string | null; discountAmount?: number } }
   | { type: 'ADD_ITEM'; payload: Omit<CartItem, 'quantity'> & { quantity?: number } }
   | { type: 'REMOVE_ITEM'; payload: { productId: string } }
   | { type: 'UPDATE_QUANTITY'; payload: { productId: string; quantity: number } }
@@ -34,7 +34,7 @@ type Action =
   | { type: 'REMOVE_COUPON' }
   | { type: 'SET_LOADING'; payload: boolean };
 
-const initialState: CartState = {
+export const initialCartState: CartState = {
   existingOrderId: null,
   tableId: null,
   tableName: null,
@@ -46,13 +46,19 @@ const initialState: CartState = {
   isLoading: false,
 };
 
-function cartReducer(state: CartState, action: Action): CartState {
+export function cartReducer(state: CartState, action: Action): CartState {
   switch (action.type) {
     case 'SET_TABLE':
       return { ...state, tableId: action.payload.tableId, tableName: action.payload.tableName };
     
     case 'LOAD_EXISTING_ORDER':
-      return { ...state, existingOrderId: action.payload.orderId, items: action.payload.items };
+      return { 
+        ...state, 
+        existingOrderId: action.payload.orderId, 
+        items: action.payload.items,
+        couponCode: action.payload.couponCode || null,
+        discountAmount: action.payload.discountAmount || 0
+      };
 
     case 'ADD_ITEM': {
       const existing = state.items.find(i => i.productId === action.payload.productId);
@@ -87,7 +93,7 @@ function cartReducer(state: CartState, action: Action): CartState {
       };
 
     case 'CLEAR_CART':
-      return { ...initialState };
+      return { ...initialCartState };
 
     case 'SET_CUSTOMER':
       return { ...state, customerId: action.payload.id, customerName: action.payload.name };
@@ -122,7 +128,7 @@ interface CartContextValue extends CartState {
 const CartContext = createContext<CartContextValue | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(cartReducer, initialState);
+  const [state, dispatch] = useReducer(cartReducer, initialCartState);
 
   const computations = useMemo(() => {
     let count = 0;

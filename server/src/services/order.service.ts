@@ -117,7 +117,7 @@ export const orderService = {
   },
 
   updateOrderItems: async (orderId: string, items: { productId: string, quantity: number }[]) => {
-    const order = await prisma.order.findUnique({ where: { id: orderId } });
+    const order = await prisma.order.findUnique({ where: { id: orderId }, include: { coupon: true } });
     if (!order) throw new Error('Order not found');
     if (order.status !== 'DRAFT') throw new Error('Cannot update items unless order is in DRAFT status');
 
@@ -135,14 +135,26 @@ export const orderService = {
       };
     });
 
-    const { subtotal, taxTotal, grandTotal } = computeOrderTotals(itemDataWithPrices, parseFloat(order.discountTotal.toString()));
+    // First pass to get subtotal before discount
+    const initialTotals = computeOrderTotals(itemDataWithPrices, 0);
+    let activeDiscountTotal = 0;
+    
+    // Dynamically recalculate active coupon if it exists
+    if (order.coupon) {
+      const val = await couponService.validateCoupon(order.coupon.code, initialTotals.subtotal);
+      if (val.valid && val.discountAmount) {
+        activeDiscountTotal = val.discountAmount;
+      }
+    }
+
+    const { subtotal, taxTotal, grandTotal } = computeOrderTotals(itemDataWithPrices, activeDiscountTotal);
 
     const updatedOrder = await prisma.$transaction(async (tx) => {
       await tx.orderItem.deleteMany({ where: { orderId } });
       return tx.order.update({
         where: { id: orderId },
         data: {
-          subtotal, taxTotal, grandTotal,
+          subtotal, taxTotal, discountTotal: activeDiscountTotal, grandTotal,
           items: {
             create: itemDataWithPrices.map(item => ({
               productId: item.productId,
@@ -214,14 +226,39 @@ export const orderService = {
     if (!order) throw new Error('Order not found');
     if (order.status === 'PAID') throw new Error('Cannot modify a PAID order');
 
-    // Currently throwing until coupon module is fully built
-    return couponService.validate(code);
+    const subtotal = parseFloat(order.subtotal.toString());
+    const taxTotal = parseFloat(order.taxTotal.toString());
+
+    if (!code) {
+      // Remove coupon
+      const newGrandTotal = Math.max(0, subtotal + taxTotal);
+      return prisma.order.update({
+        where: { id: orderId },
+        data: { couponId: null, discountTotal: 0, grandTotal: newGrandTotal }
+      });
+    }
+
+    const validation = await couponService.validateCoupon(code, subtotal);
+    if (!validation.valid) {
+      throw new Error(validation.reason || 'Invalid coupon');
+    }
+
+    const newGrandTotal = parseFloat(Math.max(0, subtotal + taxTotal - validation.discountAmount!).toFixed(2));
+
+    return prisma.order.update({
+      where: { id: orderId },
+      data: {
+        couponId: validation.couponId,
+        discountTotal: validation.discountAmount,
+        grandTotal: newGrandTotal
+      }
+    });
   },
 
   listOrders: async (filters: { sessionId?: string, status?: OrderStatus, tableId?: string }) => {
     return prisma.order.findMany({
       where: filters,
-      include: { items: true, table: true, payment: true, createdBy: { select: { name: true } } },
+      include: { items: { include: { product: { include: { category: true } } } }, table: true, payment: true, coupon: true, createdBy: { select: { name: true } } },
       orderBy: { createdAt: 'desc' }
     });
   },
@@ -235,6 +272,7 @@ export const orderService = {
         payment: true, 
         table: true, 
         session: true,
+        coupon: true,
         createdBy: { select: { name: true } }
       }
     });
