@@ -1,5 +1,5 @@
 import { prisma } from '../utils/prisma';
-import { getIO } from '../utils/socket';
+import { socketEmitters } from '../sockets/emitters';
 import { OrderStatus, KdsItemStatus, Prisma } from '@prisma/client';
 import { couponService } from './coupon.service';
 
@@ -109,8 +109,7 @@ export const orderService = {
     });
 
     // 7. Emit Socket
-    const io = getIO();
-    if (io) io.emit('table:status_updated', { tableId: data.tableId, status: 'OCCUPIED' });
+    socketEmitters.emitTableStatusUpdated({ tableId: data.tableId, status: 'OCCUPIED', currentOrderId: newOrder.id });
 
     console.log(`[ORDER] ${newOrder.id} CREATED`);
     return newOrder;
@@ -179,12 +178,28 @@ export const orderService = {
     const updated = await prisma.order.update({
       where: { id: orderId },
       data: { status: 'SENT_TO_KITCHEN' },
-      include: { table: true, items: true }
+      include: { table: { include: { floor: true } }, items: { include: { product: true } } }
     });
 
     console.log(`[ORDER] ${orderId} ${order.status} -> SENT_TO_KITCHEN`);
-    const io = getIO();
-    if (io) io.emit('order:new', updated);
+    
+    socketEmitters.emitOrderNew({
+      orderId: updated.id,
+      orderNumber: updated.id.substring(0, 8),
+      tableNumber: updated.table.number.toString(),
+      floorName: updated.table.floor.name,
+      items: updated.items.map(i => ({
+        id: i.id,
+        productName: i.product.name,
+        quantity: i.quantity,
+        kdsStatus: i.kdsStatus
+      })),
+      status: updated.status,
+      createdAt: updated.createdAt
+    });
+    
+    socketEmitters.emitOrderStatusUpdated({ orderId, tableId: updated.tableId, status: 'SENT_TO_KITCHEN', updatedAt: updated.updatedAt });
+
     return updated;
   },
 
@@ -201,8 +216,7 @@ export const orderService = {
     });
 
     console.log(`[ORDER] ${orderId} ${order.status} -> ${status}`);
-    const io = getIO();
-    if (io) io.emit('order:status_updated', { orderId, status });
+    socketEmitters.emitOrderStatusUpdated({ orderId, tableId: updated.tableId, status, updatedAt: updated.updatedAt });
     return updated;
   },
 
@@ -216,8 +230,7 @@ export const orderService = {
       data: { kdsStatus }
     });
 
-    const io = getIO();
-    if (io) io.emit('item:status_updated', { orderId, itemId, kdsStatus });
+    socketEmitters.emitItemStatusUpdated({ orderId, itemId, kdsStatus });
     return updatedItem;
   },
 
@@ -296,11 +309,8 @@ export const orderService = {
     });
 
     console.log(`[ORDER] ${orderId} ${order.status} -> CANCELLED`);
-    const io = getIO();
-    if (io) {
-      io.emit('order:status_updated', { orderId, status: 'CANCELLED' });
-      io.emit('table:status_updated', { tableId: updatedOrder.tableId, status: 'AVAILABLE' });
-    }
+    socketEmitters.emitOrderStatusUpdated({ orderId, tableId: updatedOrder.tableId, status: 'CANCELLED', updatedAt: updatedOrder.updatedAt });
+    socketEmitters.emitTableStatusUpdated({ tableId: updatedOrder.tableId, status: 'AVAILABLE' });
     return updatedOrder;
   }
 };

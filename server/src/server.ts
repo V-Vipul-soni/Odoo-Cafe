@@ -1,7 +1,7 @@
 /// <reference path="./types/express.d.ts" />
 import http from 'http';
 import app from './app';
-import { initSocket } from './utils/socket';
+import { initSocket } from './sockets/index';
 
 const PORT = process.env.PORT || 4000;
 

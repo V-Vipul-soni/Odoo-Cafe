@@ -2,8 +2,11 @@ import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { floorApi, tableApi } from '../../api/table.api';
 import { useNavigate } from 'react-router-dom';
+import { useRealtimeTables } from '../../hooks/useRealtimeTables';
+import { SocketStatus } from '../../components/common/SocketStatus';
 
 export default function PosTables() {
+  useRealtimeTables();
   const navigate = useNavigate();
   const [selectedFloorId, setSelectedFloorId] = useState<string | null>(null);
 
@@ -46,7 +49,10 @@ export default function PosTables() {
       <div className="bg-white/80 backdrop-blur-xl shadow-[0_4px_30px_rgba(0,0,0,0.03)] z-20 border-b border-slate-200/60 sticky top-0">
         <div className="px-8 py-5 flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-black text-slate-900 tracking-tight mb-1">Select Table</h1>
+            <div className="flex items-center gap-4 mb-1">
+              <h1 className="text-3xl font-black text-slate-900 tracking-tight">Select Table</h1>
+              <SocketStatus />
+            </div>
             <p className="text-sm font-semibold text-slate-500">Tap a table to begin or resume an order</p>
           </div>
           <div className="flex items-center gap-6 bg-slate-50 px-5 py-2.5 rounded-full border border-slate-100 shadow-inner">

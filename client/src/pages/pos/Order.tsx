@@ -7,9 +7,11 @@ import { api } from '../../lib/axios';
 import { useCart } from '../../contexts/CartContext';
 import Cart from '../../components/pos/Cart';
 import ProductCard from '../../components/pos/ProductCard';
+import { useRealtimeTable } from '../../hooks/useRealtimeTable';
 
 export default function Order() {
   const { tableId } = useParams<{ tableId: string }>();
+  useRealtimeTable(tableId);
   const navigate = useNavigate();
   const cart = useCart();
   

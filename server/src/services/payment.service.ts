@@ -1,6 +1,6 @@
 import { PaymentMethodType, OrderStatus, TableStatus, Prisma } from '@prisma/client';
 import { paymentRepository } from '../repositories/payment.repository';
-import { getIO } from '../utils/socket';
+import { socketEmitters } from '../sockets/emitters';
 import { buildUpiPayload } from '../utils/qrGenerator';
 import { prisma } from '../utils/prisma';
 
@@ -90,17 +90,16 @@ export const paymentService = {
     });
 
     // 4. Emit Socket Event
-    const io = getIO();
-    if (io) {
-      io.emit('table:status_updated', {
-        tableId: result.updatedTable.id,
-        status: TableStatus.AVAILABLE
-      });
-      io.emit('order:status_updated', {
-        orderId: order.id,
-        status: OrderStatus.PAID
-      });
-    }
+    socketEmitters.emitTableStatusUpdated({
+      tableId: result.updatedTable.id,
+      status: TableStatus.AVAILABLE
+    });
+    socketEmitters.emitOrderStatusUpdated({
+      orderId: order.id,
+      tableId: result.updatedTable.id,
+      status: OrderStatus.PAID,
+      updatedAt: result.updatedOrder.updatedAt
+    });
 
     return {
       order: result.updatedOrder,
