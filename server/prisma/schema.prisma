@@ -1,0 +1,215 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  ADMIN
+  EMPLOYEE
+}
+
+enum TableStatus {
+  AVAILABLE
+  OCCUPIED
+}
+
+enum SessionStatus {
+  OPEN
+  CLOSED
+}
+
+enum OrderStatus {
+  DRAFT
+  SENT_TO_KITCHEN
+  PREPARING
+  READY
+  PAID
+  CANCELLED
+}
+
+enum KdsItemStatus {
+  PENDING
+  PREPARING
+  DONE
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED
+}
+
+enum PaymentMethodType {
+  CASH
+  CARD
+  UPI
+}
+
+model User {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         UserRole  @default(EMPLOYEE)
+  isArchived   Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+
+  sessions     Session[] @relation("SessionOpenedBy")
+  orders       Order[]   @relation("OrderCreatedBy")
+
+  @@index([email])
+  @@index([role])
+}
+
+model Category {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String    @unique
+  colorHex  String    @default("#999999")
+  createdAt DateTime  @default(now())
+
+  products  Product[]
+}
+
+model Product {
+  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String
+  categoryId  String      @db.Uuid
+  category    Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  price       Decimal     @db.Decimal(10, 2)
+  uom         String      @default("pcs")
+  taxRate     Decimal     @default(5.00) @db.Decimal(5, 2)
+  description String?
+  kdsVisible  Boolean     @default(true)
+  isActive    Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+
+  orderItems  OrderItem[]
+
+  @@index([categoryId])
+  @@index([isActive])
+}
+
+model Floor {
+  id     String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name   String  @unique
+  tables Table[]
+}
+
+model Table {
+  id      String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  floorId String      @db.Uuid
+  floor   Floor       @relation(fields: [floorId], references: [id], onDelete: Cascade)
+  number  Int
+  seats   Int         @default(2)
+  status  TableStatus @default(AVAILABLE)
+
+  orders  Order[]
+
+  @@unique([floorId, number])
+  @@index([status])
+}
+
+model PaymentMethod {
+  id        String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type      PaymentMethodType @unique
+  isEnabled Boolean           @default(true)
+  upiId     String?
+
+  payments  Payment[]
+}
+
+model Coupon {
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code          String       @unique
+  discountType  DiscountType
+  discountValue Decimal      @db.Decimal(10, 2)
+  isActive      Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+
+  orders        Order[]
+}
+
+model Customer {
+  id     String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name   String
+  email  String?
+  phone  String?
+
+  orders Order[]
+
+  @@index([phone])
+}
+
+model Session {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  openedByUserId String        @db.Uuid
+  openedBy       User          @relation("SessionOpenedBy", fields: [openedByUserId], references: [id], onDelete: Restrict)
+  openedAt       DateTime      @default(now())
+  closedAt       DateTime?
+  closingTotal   Decimal?      @db.Decimal(10, 2)
+  status         SessionStatus @default(OPEN)
+
+  orders         Order[]
+
+  @@index([status])
+}
+
+model Order {
+  id              String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sessionId       String      @db.Uuid
+  session         Session     @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  tableId         String      @db.Uuid
+  table           Table       @relation(fields: [tableId], references: [id], onDelete: Restrict)
+  customerId      String?     @db.Uuid
+  customer        Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  couponId        String?     @db.Uuid
+  coupon          Coupon?     @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  createdByUserId String      @db.Uuid
+  createdBy       User        @relation("OrderCreatedBy", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  
+  status          OrderStatus @default(DRAFT)
+  subtotal        Decimal     @default(0) @db.Decimal(10, 2)
+  taxTotal        Decimal     @default(0) @db.Decimal(10, 2)
+  discountTotal   Decimal     @default(0) @db.Decimal(10, 2)
+  grandTotal      Decimal     @default(0) @db.Decimal(10, 2)
+  
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  items           OrderItem[]
+  payment         Payment?
+
+  @@index([sessionId])
+  @@index([tableId])
+  @@index([status])
+}
+
+model OrderItem {
+  id         String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId    String        @db.Uuid
+  order      Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId  String        @db.Uuid
+  product    Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantity   Int
+  unitPrice  Decimal       @db.Decimal(10, 2)
+  kdsStatus  KdsItemStatus @default(PENDING)
+
+  @@index([orderId])
+}
+
+model Payment {
+  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId         String        @unique @db.Uuid
+  order           Order         @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  paymentMethodId String        @db.Uuid
+  paymentMethod   PaymentMethod @relation(fields: [paymentMethodId], references: [id], onDelete: Restrict)
+  
+  amountPaid      Decimal       @db.Decimal(10, 2)
+  changeGiven     Decimal       @default(0) @db.Decimal(10, 2)
+  referenceNumber String?
+  paidAt          DateTime      @default(now())
+}
