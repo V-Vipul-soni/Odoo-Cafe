@@ -22,3 +22,8 @@ yarn-error.log*
 # OS Files
 .DS_Store
 Thumbs.db
+
+# Temporary Development Scripts
+server/src/verify-coupons.ts
+server/src/test-zod.ts
+server/scripts/test-duplicate.ts
