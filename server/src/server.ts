@@ -1,3 +1,4 @@
+/// <reference path="./types/express.d.ts" />
 import http from 'http';
 import app from './app';
 import { Server } from 'socket.io';

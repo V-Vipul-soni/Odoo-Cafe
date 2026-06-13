@@ -1,10 +1,14 @@
 import { Router } from 'express';
-import { sendSuccess } from '../utils/response';
+import { authController } from '../controllers/auth.controller';
+import { authenticate } from '../middleware/authenticate';
+import { validate } from '../middleware/validate';
+import { signupSchema, loginSchema } from '../validators/auth.validator';
 
 const router = Router();
 
-router.get('/', (req, res) => {
-  sendSuccess(res, [], 'auth route placeholder');
-});
+router.post('/signup', validate(signupSchema), authController.signup);
+router.post('/login', validate(loginSchema), authController.login);
+router.post('/logout', authenticate, authController.logout);
+router.get('/me', authenticate, authController.me);
 
 export default router;
