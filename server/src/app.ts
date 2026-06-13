@@ -15,6 +15,7 @@ import ordersRoutes from './routes/orders.routes';
 import employeesRoutes from './routes/employees.routes';
 import reportsRoutes from './routes/reports.routes';
 import paymentRoutes from './routes/payment.routes';
+import kdsRoutes from './routes/kds.routes';
 
 const app = express();
 
@@ -37,6 +38,7 @@ app.use('/api/sessions', sessionsRoutes);
 app.use('/api/orders', ordersRoutes);
 app.use('/api/employees', employeesRoutes);
 app.use('/api/reports', reportsRoutes);
+app.use('/api/kds', kdsRoutes);
 app.use('/api', paymentRoutes);
 
 app.use(errorHandler);

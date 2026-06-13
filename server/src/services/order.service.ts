@@ -268,6 +268,19 @@ export const orderService = {
     });
   },
 
+  listKdsOrders: async () => {
+    return prisma.order.findMany({
+      where: {
+        status: { in: ['SENT_TO_KITCHEN', 'PREPARING', 'READY'] }
+      },
+      include: {
+        items: { include: { product: true } },
+        table: { include: { floor: true } }
+      },
+      orderBy: { createdAt: 'asc' }
+    });
+  },
+
   listOrders: async (filters: { sessionId?: string, status?: OrderStatus, tableId?: string }) => {
     return prisma.order.findMany({
       where: filters,

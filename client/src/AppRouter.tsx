@@ -4,7 +4,7 @@ import { Toaster } from 'react-hot-toast';
 import { useAuth } from './contexts/AuthContext';
 
 import LoginPage from './pages/LoginPage';
-import Kds from './pages/Kds';
+import KDSPage from './pages/kds/KDSPage';
 import AdminDashboard from './pages/admin/Dashboard';
 import AdminCategories from './pages/admin/Categories';
 import AdminProducts from './pages/admin/Products';
@@ -33,7 +33,7 @@ export default function AppRouter() {
       <Routes>
         <Route path="/" element={<RootRedirect />} />
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/kds" element={<Kds />} />
+        <Route path="/kds" element={<KDSPage />} />
         
         {/* ADMIN ROUTES */}
         <Route path="/admin" element={<ProtectedRoute allowedRoles={['ADMIN']}><AdminDashboard /></ProtectedRoute>} />
