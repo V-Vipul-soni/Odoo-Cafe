@@ -12,7 +12,7 @@ import AdminTables from './pages/admin/Tables';
 import AdminPaymentMethods from './pages/admin/PaymentMethodsPage';
 import AdminCoupons from './pages/admin/Coupons';
 import AdminEmployees from './pages/admin/Employees';
-import AdminReports from './pages/admin/Reports';
+import AdminReports from './pages/admin/ReportsPage';
 import PosTables from './pages/pos/Tables';
 import PosOrder from './pages/pos/Order';
 import PosOrders from './pages/pos/OrdersListPage';
