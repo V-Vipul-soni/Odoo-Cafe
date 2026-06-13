@@ -30,12 +30,13 @@ export default function Order() {
           cart.dispatch({ type: 'SET_TABLE', payload: { tableId, tableName: `Unknown Table` } });
         }
 
-        // Check for existing draft order
-        const orders = await orderApi.list({ tableId, status: 'DRAFT' });
-        if (orders && orders.length > 0) {
-          const draft = orders[0];
+        // Check for existing active order
+        const orders = await orderApi.list({ tableId });
+        const activeOrder = orders.find((o: any) => !['PAID', 'CANCELLED'].includes(o.status));
+        
+        if (activeOrder) {
           // Preload items
-          const itemsToLoad = (draft.items || []).map((i: any) => ({
+          const itemsToLoad = (activeOrder.items || []).map((i: any) => ({
             productId: i.productId,
             productName: i.product.name,
             categoryColor: i.product.category?.colorHex || '#ccc',
@@ -46,15 +47,16 @@ export default function Order() {
           cart.dispatch({ 
             type: 'LOAD_EXISTING_ORDER', 
             payload: { 
-              orderId: draft.id, 
+              orderId: activeOrder.id, 
+              orderStatus: activeOrder.status,
               items: itemsToLoad,
-              couponCode: draft.coupon?.code || null,
-              discountAmount: parseFloat(draft.discountTotal?.toString() || '0')
+              couponCode: activeOrder.coupon?.code || null,
+              discountAmount: parseFloat(activeOrder.discountTotal?.toString() || '0')
             } 
           });
           
-          if (draft.customer) {
-            cart.dispatch({ type: 'SET_CUSTOMER', payload: { id: draft.customer.id, name: draft.customer.name } });
+          if (activeOrder.customer) {
+            cart.dispatch({ type: 'SET_CUSTOMER', payload: { id: activeOrder.customer.id, name: activeOrder.customer.name } });
           }
         } else {
           // No draft, make sure we clear any stale state

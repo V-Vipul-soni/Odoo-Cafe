@@ -11,6 +11,7 @@ export interface CartItem {
 
 export interface CartState {
   existingOrderId: string | null;
+  orderStatus: string | null;
   tableId: string | null;
   tableName: string | null;
   items: CartItem[];
@@ -23,7 +24,7 @@ export interface CartState {
 
 type Action =
   | { type: 'SET_TABLE'; payload: { tableId: string; tableName: string } }
-  | { type: 'LOAD_EXISTING_ORDER'; payload: { orderId: string; items: CartItem[]; couponCode?: string | null; discountAmount?: number } }
+  | { type: 'LOAD_EXISTING_ORDER'; payload: { orderId: string; orderStatus: string; items: CartItem[]; couponCode?: string | null; discountAmount?: number } }
   | { type: 'ADD_ITEM'; payload: Omit<CartItem, 'quantity'> & { quantity?: number } }
   | { type: 'REMOVE_ITEM'; payload: { productId: string } }
   | { type: 'UPDATE_QUANTITY'; payload: { productId: string; quantity: number } }
@@ -36,6 +37,7 @@ type Action =
 
 export const initialCartState: CartState = {
   existingOrderId: null,
+  orderStatus: null,
   tableId: null,
   tableName: null,
   items: [],
@@ -54,7 +56,8 @@ export function cartReducer(state: CartState, action: Action): CartState {
     case 'LOAD_EXISTING_ORDER':
       return { 
         ...state, 
-        existingOrderId: action.payload.orderId, 
+        existingOrderId: action.payload.orderId,
+        orderStatus: action.payload.orderStatus,
         items: action.payload.items,
         couponCode: action.payload.couponCode || null,
         discountAmount: action.payload.discountAmount || 0

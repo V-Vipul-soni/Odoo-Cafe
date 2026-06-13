@@ -9,7 +9,7 @@ import AdminDashboard from './pages/admin/Dashboard';
 import AdminCategories from './pages/admin/Categories';
 import AdminProducts from './pages/admin/Products';
 import AdminTables from './pages/admin/Tables';
-import AdminPaymentMethods from './pages/admin/PaymentMethods';
+import AdminPaymentMethods from './pages/admin/PaymentMethodsPage';
 import AdminCoupons from './pages/admin/Coupons';
 import AdminEmployees from './pages/admin/Employees';
 import AdminReports from './pages/admin/Reports';
