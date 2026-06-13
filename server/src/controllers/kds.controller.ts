@@ -7,7 +7,7 @@ export const kdsController = {
       const activeOrders = await orderService.listKdsOrders();
       
       const orders = activeOrders.map(order => ({
-        id: order.id,
+        orderId: order.id,
         orderNumber: order.id.substring(0, 8),
         tableNumber: order.table.number.toString(),
         floorName: order.table.floor.name,

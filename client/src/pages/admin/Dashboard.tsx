@@ -3,13 +3,15 @@ import { Link } from 'react-router-dom';
 
 export default function AdminDashboard() {
   const links = [
-    { name: 'Reports & Analytics', path: '/admin/reports', color: 'bg-indigo-600' },
-    { name: 'Categories', path: '/admin/categories', color: 'bg-blue-600' },
-    { name: 'Products', path: '/admin/products', color: 'bg-emerald-600' },
-    { name: 'Tables', path: '/admin/tables', color: 'bg-amber-600' },
-    { name: 'Payment Methods', path: '/admin/payment-methods', color: 'bg-purple-600' },
-    { name: 'Coupons', path: '/admin/coupons', color: 'bg-pink-600' },
-    { name: 'Employees', path: '/admin/employees', color: 'bg-slate-600' },
+    { name: 'Reports & Analytics', path: '/admin/reports', color: 'bg-indigo-600', desc: 'View sales trends' },
+    { name: 'Categories', path: '/admin/categories', color: 'bg-blue-600', desc: 'Manage categories' },
+    { name: 'Products', path: '/admin/products', color: 'bg-emerald-600', desc: 'Manage products' },
+    { name: 'Tables', path: '/admin/tables', color: 'bg-amber-600', desc: 'Manage tables' },
+    { name: 'Payment Methods', path: '/admin/payment-methods', color: 'bg-purple-600', desc: 'Manage payments' },
+    { name: 'Coupons', path: '/admin/coupons', color: 'bg-pink-600', desc: 'Manage coupons' },
+    { name: 'Employees', path: '/admin/employees', color: 'bg-slate-600', desc: 'Manage employees' },
+    { name: 'Launch POS', path: '/pos/tables', color: 'bg-orange-600', desc: 'Open Point of Sale' },
+    { name: 'Launch KDS', path: '/kds', color: 'bg-teal-600', desc: 'Open Kitchen Display System' },
   ];
 
   return (
@@ -23,7 +25,7 @@ export default function AdminDashboard() {
             className={`${link.color} text-white p-6 rounded-2xl shadow-sm hover:shadow-md transition-all hover:-translate-y-1`}
           >
             <h2 className="text-xl font-bold">{link.name}</h2>
-            <p className="text-white/80 mt-2 text-sm font-medium">Manage {link.name.toLowerCase()}</p>
+            <p className="text-white/80 mt-2 text-sm font-medium">{link.desc}</p>
           </Link>
         ))}
       </div>

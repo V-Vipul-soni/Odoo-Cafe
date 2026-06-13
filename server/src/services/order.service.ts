@@ -234,6 +234,28 @@ export const orderService = {
     });
 
     socketEmitters.emitItemStatusUpdated({ orderId, itemId, kdsStatus });
+
+    // Auto-advance logic
+    const allItems = await prisma.orderItem.findMany({ where: { orderId } });
+    const allDone = allItems.length > 0 && allItems.every(i => i.kdsStatus === 'DONE');
+    const anyStarted = allItems.some(i => i.kdsStatus === 'PREPARING' || i.kdsStatus === 'DONE');
+
+    if (order.status === 'SENT_TO_KITCHEN' && anyStarted) {
+      const updatedOrder = await prisma.order.update({
+        where: { id: orderId },
+        data: { status: 'PREPARING' }
+      });
+      console.log(`[ORDER] ${orderId} AUTO ADVANCED TO PREPARING`);
+      socketEmitters.emitOrderStatusUpdated({ orderId, tableId: order.tableId, status: 'PREPARING', updatedAt: updatedOrder.updatedAt });
+    } else if (order.status === 'PREPARING' && allDone) {
+      const updatedOrder = await prisma.order.update({
+        where: { id: orderId },
+        data: { status: 'READY' }
+      });
+      console.log(`[ORDER] ${orderId} AUTO ADVANCED TO READY`);
+      socketEmitters.emitOrderStatusUpdated({ orderId, tableId: order.tableId, status: 'READY', updatedAt: updatedOrder.updatedAt });
+    }
+
     return updatedItem;
   },
 
