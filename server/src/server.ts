@@ -1,24 +1,14 @@
 /// <reference path="./types/express.d.ts" />
 import http from 'http';
 import app from './app';
-import { Server } from 'socket.io';
+import { initSocket } from './utils/socket';
 
 const PORT = process.env.PORT || 4000;
 
 const server = http.createServer(app);
 
-const io = new Server(server, {
-  cors: {
-    origin: '*',
-  },
-});
-
-io.on('connection', (socket) => {
-  console.log('A client connected:', socket.id);
-  socket.on('disconnect', () => {
-    console.log('Client disconnected:', socket.id);
-  });
-});
+// Initialize Socket.IO and attach to server
+initSocket(server);
 
 server.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);

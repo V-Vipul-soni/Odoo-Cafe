@@ -15,7 +15,7 @@ import AdminEmployees from './pages/admin/Employees';
 import AdminReports from './pages/admin/Reports';
 import PosTables from './pages/pos/Tables';
 import PosOrder from './pages/pos/Order';
-import PosOrders from './pages/pos/Orders';
+import PosOrders from './pages/pos/OrdersListPage';
 import PosSession from './pages/pos/Session';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 
