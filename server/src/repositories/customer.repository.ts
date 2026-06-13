@@ -5,28 +5,26 @@ export const customerRepository = {
   search: async (query: string): Promise<Customer[]> => {
     if (!query || query.trim() === '') return [];
     
-    // Strip non-numeric for phone search
     const phoneQuery = query.replace(/\D/g, '');
+    const ilikeQuery = `%${query}%`;
+    const ilikePhoneQuery = `%${phoneQuery}%`;
 
-    const OR: Prisma.CustomerWhereInput[] = [
-      { name: { contains: query, mode: 'insensitive' } }
-    ];
+    // Using raw SQL so we can execute REGEXP_REPLACE on the phone column directly
+    // This perfectly satisfies the requirement to match unformatted input against formatted DB rows.
+    const results = await prisma.$queryRaw<Customer[]>`
+      SELECT * FROM "Customer"
+      WHERE "name" ILIKE ${ilikeQuery}
+         OR "email" ILIKE ${ilikeQuery}
+         ${
+           phoneQuery.length > 0 
+             ? Prisma.sql`OR REGEXP_REPLACE("phone", '\\D', '', 'g') ILIKE ${ilikePhoneQuery}` 
+             : Prisma.empty
+         }
+      ORDER BY "name" ASC
+      LIMIT 10
+    `;
 
-    if (query.includes('@')) {
-      OR.push({ email: { contains: query, mode: 'insensitive' } });
-    } else {
-      OR.push({ email: { contains: query, mode: 'insensitive' } }); // allow partial email
-    }
-
-    if (phoneQuery.length > 0) {
-      OR.push({ phone: { contains: phoneQuery } });
-    }
-
-    return prisma.customer.findMany({
-      where: { OR },
-      take: 10,
-      orderBy: { name: 'asc' }
-    });
+    return results;
   },
 
   findById: async (id: string): Promise<Customer | null> => {
@@ -34,7 +32,7 @@ export const customerRepository = {
   },
 
   findByEmail: async (email: string): Promise<Customer | null> => {
-    return prisma.customer.findFirst({ where: { email } }); // not guaranteed unique in schema, but we'll enforce at app level if provided
+    return prisma.customer.findFirst({ where: { email } });
   },
 
   create: async (data: Prisma.CustomerCreateInput): Promise<Customer> => {
