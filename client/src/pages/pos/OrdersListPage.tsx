@@ -4,6 +4,7 @@ import { orderApi } from '../../api/order.api';
 import { formatPrice } from '../../utils/format';
 import { OrderStatus } from '../../types/order.types';
 import OrderDetailSlideOver from '../../components/pos/OrderDetailSlideOver';
+import CustomerAssign from '../../components/pos/CustomerAssign';
 
 const STATUS_CONFIG: Record<OrderStatus, { label: string, classes: string }> = {
   DRAFT: { label: 'Draft', classes: 'bg-slate-100 text-slate-600 border-slate-200' },
@@ -28,7 +29,11 @@ export default function OrdersListPage() {
     <div className="min-h-screen bg-[#f4f7fb] font-sans selection:bg-slate-800 selection:text-white pb-20">
       <div className="bg-white/80 backdrop-blur-xl shadow-[0_4px_30px_rgba(0,0,0,0.03)] z-20 border-b border-slate-200/60 sticky top-0">
         <div className="px-8 py-6">
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight mb-4">Orders List</h1>
+          <div className="flex justify-between items-center mb-4">
+            <h1 className="text-3xl font-black text-slate-900 tracking-tight">Orders List</h1>
+            {/* TEMPORARY MOUNT FOR TESTING CUSTOMER ASSIGN WIDGET */}
+            <CustomerAssign />
+          </div>
           
           <div className="flex gap-2 overflow-x-auto hide-scrollbar pb-2">
             <button
