@@ -17,6 +17,7 @@ import PosTables from './pages/pos/Tables';
 import PosOrder from './pages/pos/Order';
 import PosOrders from './pages/pos/OrdersListPage';
 import PosSession from './pages/pos/Session';
+import SessionPage from './pages/pos/SessionPage';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 
 const RootRedirect = () => {
@@ -49,7 +50,7 @@ export default function AppRouter() {
         <Route path="/pos/tables" element={<ProtectedRoute allowedRoles={['ADMIN', 'EMPLOYEE']}><PosTables /></ProtectedRoute>} />
         <Route path="/pos/order/:tableId" element={<ProtectedRoute allowedRoles={['ADMIN', 'EMPLOYEE']}><PosOrder /></ProtectedRoute>} />
         <Route path="/pos/orders" element={<ProtectedRoute allowedRoles={['ADMIN', 'EMPLOYEE']}><PosOrders /></ProtectedRoute>} />
-        <Route path="/pos/session" element={<ProtectedRoute allowedRoles={['ADMIN', 'EMPLOYEE']}><PosSession /></ProtectedRoute>} />
+        <Route path="/pos/session" element={<ProtectedRoute allowedRoles={['ADMIN', 'EMPLOYEE']}><SessionPage /></ProtectedRoute>} />
       </Routes>
     </BrowserRouter>
   );

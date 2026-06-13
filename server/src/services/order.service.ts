@@ -2,6 +2,7 @@ import { prisma } from '../utils/prisma';
 import { socketEmitters } from '../sockets/emitters';
 import { OrderStatus, KdsItemStatus, Prisma } from '@prisma/client';
 import { couponService } from './coupon.service';
+import { sessionService } from './session.service';
 
 export const computeOrderTotals = (items: { unitPrice: number, quantity: number, taxRate: number }[], discountTotal: number = 0) => {
   let subtotal = 0;
@@ -48,8 +49,10 @@ const enforceValidStateTransition = (from: OrderStatus, to: OrderStatus) => {
 export const orderService = {
   createOrder: async (data: { tableId: string, sessionId: string, customerId?: string, createdByUserId: string, items: { productId: string, quantity: number }[] }) => {
     // 1. Verify session
-    const session = await prisma.session.findUnique({ where: { id: data.sessionId } });
-    if (!session || session.status !== 'OPEN') throw new Error('Session is not OPEN or does not exist');
+    const session = await sessionService.getCurrentSession();
+    if (!session || session.id !== data.sessionId) {
+      throw new Error('Session is not OPEN or does not match current session');
+    }
 
     // 2. Verify table
     const table = await prisma.table.findUnique({ where: { id: data.tableId } });

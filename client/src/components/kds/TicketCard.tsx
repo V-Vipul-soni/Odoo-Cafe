@@ -53,7 +53,7 @@ export const TicketCard: React.FC<TicketCardProps> = ({ order }) => {
       await api.patch(`/orders/${order.orderId}/status`, { status: nextStatus });
       // We don't manually mutate cache here; the socket event will handle it
     } catch (error: any) {
-      toast.error(error.response?.data?.error || 'Failed to advance order');
+      toast.error(error.response?.data?.message || error.response?.data?.error || 'Failed to advance order');
       setIsAdvancing(false);
     }
   };

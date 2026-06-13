@@ -23,9 +23,9 @@ export default function Cart() {
       // We must fetch an open session first to create a new order
       let activeSessionId = null;
       if (!cart.existingOrderId) {
-        const sessions = await sessionApi.getCurrentOpen();
-        if (!sessions || sessions.length === 0) throw new Error("No active session found. Please open a session first.");
-        activeSessionId = sessions[0].id;
+        const session = await sessionApi.getCurrentSession();
+        if (!session) throw new Error("No active session found. Please open a session first.");
+        activeSessionId = session.id;
       }
 
       if (cart.existingOrderId) {
