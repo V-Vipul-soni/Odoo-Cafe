@@ -1,35 +1,49 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
-
-type User = { id: string; email: string; name: string; role: 'ADMIN' | 'EMPLOYEE' } | null;
-
-interface AuthContextType {
-  user: User;
-  token: string | null;
-  login: (token: string, user: User) => void;
-  logout: () => void;
-  isAuthenticated: boolean;
-}
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { AuthContextType, User, LoginFormData } from '../types/auth.types';
+import { authApi } from '../api/auth.api';
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<User>(null);
-  const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
+  const [user, setUser] = useState<User | null>(null);
+  const [token, setToken] = useState<string | null>(localStorage.getItem('cafe_pos_token'));
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  const login = (newToken: string, newUser: User) => {
-    localStorage.setItem('token', newToken);
-    setToken(newToken);
-    setUser(newUser);
+  useEffect(() => {
+    const initAuth = async () => {
+      const storedToken = localStorage.getItem('cafe_pos_token');
+      if (storedToken) {
+        try {
+          const data = await authApi.getMe();
+          setUser(data.user);
+        } catch (error) {
+          localStorage.removeItem('cafe_pos_token');
+          setToken(null);
+          setUser(null);
+        }
+      }
+      setIsLoading(false);
+    };
+
+    initAuth();
+  }, []);
+
+  const login = async (data: LoginFormData) => {
+    const result = await authApi.login(data);
+    localStorage.setItem('cafe_pos_token', result.token);
+    setToken(result.token);
+    setUser(result.user);
   };
 
   const logout = () => {
-    localStorage.removeItem('token');
+    localStorage.removeItem('cafe_pos_token');
     setToken(null);
     setUser(null);
+    window.location.href = '/login';
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, login, logout, isAuthenticated: !!token }}>
+    <AuthContext.Provider value={{ user, token, isAuthenticated: !!user, isLoading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

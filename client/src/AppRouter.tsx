@@ -2,7 +2,7 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './contexts/AuthContext';
 
-import Login from './pages/Login';
+import LoginPage from './pages/LoginPage';
 import Kds from './pages/Kds';
 import AdminDashboard from './pages/admin/Dashboard';
 import AdminCategories from './pages/admin/Categories';
@@ -16,20 +16,21 @@ import PosTables from './pages/pos/Tables';
 import PosOrder from './pages/pos/Order';
 import PosOrders from './pages/pos/Orders';
 import PosSession from './pages/pos/Session';
+import ProtectedRoute from './components/auth/ProtectedRoute';
 
-const ProtectedRoute = ({ children, allowedRoles }: { children: React.ReactNode, allowedRoles?: string[] }) => {
-  const { isAuthenticated, user } = useAuth();
-  if (!isAuthenticated) return <Navigate to="/login" />;
-  if (allowedRoles && user && !allowedRoles.includes(user.role)) return <Navigate to="/login" />;
-  return <>{children}</>;
+const RootRedirect = () => {
+  const { user, isLoading } = useAuth();
+  if (isLoading) return <div>Loading...</div>;
+  if (!user) return <Navigate to="/login" replace />;
+  return user.role === 'ADMIN' ? <Navigate to="/admin" replace /> : <Navigate to="/pos/tables" replace />;
 };
 
 export default function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Navigate to="/login" />} />
-        <Route path="/login" element={<Login />} />
+        <Route path="/" element={<RootRedirect />} />
+        <Route path="/login" element={<LoginPage />} />
         <Route path="/kds" element={<Kds />} />
         
         {/* ADMIN ROUTES */}
