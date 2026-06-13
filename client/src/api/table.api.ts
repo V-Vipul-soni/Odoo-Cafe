@@ -16,6 +16,10 @@ export const floorApi = {
 };
 
 export const tableApi = {
+  getOne: async (id: string): Promise<Table> => {
+    const res = await api.get(`/tables/${id}`);
+    return res.data.data;
+  },
   create: async (data: Partial<Table>): Promise<Table> => {
     const res = await api.post('/tables', data);
     return res.data.data;

@@ -19,6 +19,7 @@ export interface Order {
   tableId: string;
   table?: { number: number, id: string };
   customerId: string | null;
+  customer?: { id: string, name: string };
   status: OrderStatus;
   subtotal: string | number;
   taxTotal: string | number;

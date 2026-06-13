@@ -19,6 +19,10 @@ export const orderApi = {
     const res = await api.post('/orders', data);
     return res.data.data;
   },
+  updateItems: async (id: string, items: { productId: string, quantity: number }[]): Promise<Order> => {
+    const res = await api.put(`/orders/${id}/items`, { items });
+    return res.data.data;
+  },
   sendToKitchen: async (id: string): Promise<Order> => {
     const res = await api.post(`/orders/${id}/send-to-kitchen`);
     return res.data.data;

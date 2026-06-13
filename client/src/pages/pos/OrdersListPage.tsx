@@ -4,7 +4,6 @@ import { orderApi } from '../../api/order.api';
 import { formatPrice } from '../../utils/format';
 import { OrderStatus } from '../../types/order.types';
 import OrderDetailSlideOver from '../../components/pos/OrderDetailSlideOver';
-import CustomerAssign from '../../components/pos/CustomerAssign';
 
 const STATUS_CONFIG: Record<OrderStatus, { label: string, classes: string }> = {
   DRAFT: { label: 'Draft', classes: 'bg-slate-100 text-slate-600 border-slate-200' },
@@ -31,8 +30,6 @@ export default function OrdersListPage() {
         <div className="px-8 py-6">
           <div className="flex justify-between items-center mb-4">
             <h1 className="text-3xl font-black text-slate-900 tracking-tight">Orders List</h1>
-            {/* TEMPORARY MOUNT FOR TESTING CUSTOMER ASSIGN WIDGET */}
-            <CustomerAssign />
           </div>
           
           <div className="flex gap-2 overflow-x-auto hide-scrollbar pb-2">
