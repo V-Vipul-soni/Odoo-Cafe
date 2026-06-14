@@ -1,4 +1,5 @@
 /// <reference path="./types/express.d.ts" />
+import 'dotenv/config';
 import http from 'http';
 import app from './app';
 import { initSocket } from './sockets/index';
