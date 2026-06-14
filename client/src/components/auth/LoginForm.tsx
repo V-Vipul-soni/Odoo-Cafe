@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { Mail, Lock, Loader2 } from 'lucide-react';
 
 export default function LoginForm() {
   const { login } = useAuth();
@@ -17,10 +18,6 @@ export default function LoginForm() {
 
     try {
       await login({ email, password });
-      // Redirect based on role happens in ProtectedRoute or implicitly here
-      // But we need to await getMe or rely on context update. Actually, login sets the user in context.
-      // We can let the router handle it or forcefully navigate.
-      // The context will update and redirect automatically if we just navigate to /.
       navigate('/');
     } catch (err: any) {
       if (err.response && err.response.data && err.response.data.message) {
@@ -34,35 +31,72 @@ export default function LoginForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 w-full max-w-sm">
-      {error && <div className="text-red-500 text-sm p-2 bg-red-100 rounded">{error}</div>}
+    <form onSubmit={handleSubmit} className="space-y-6">
+      {error && (
+        <div className="animate-fadeIn p-4 rounded-xl bg-red-50/80 border border-red-100 text-red-600 text-sm flex items-center gap-2">
+          <svg className="h-5 w-5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clipRule="evenodd" />
+          </svg>
+          <span className="font-medium">{error}</span>
+        </div>
+      )}
+      
       <div>
-        <label className="block text-sm font-medium text-gray-700">Email</label>
-        <input
-          type="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="mt-1 block w-full rounded border-gray-300 shadow-sm p-2 border focus:border-blue-500 focus:ring-blue-500"
-        />
+        <label className="block text-sm font-semibold text-slate-700 mb-2">Email Address</label>
+        <div className="relative">
+          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <Mail className="h-5 w-5" />
+          </div>
+          <input
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="input-field pl-11"
+            placeholder="admin@cafedemo.com"
+          />
+        </div>
       </div>
+
       <div>
-        <label className="block text-sm font-medium text-gray-700">Password</label>
-        <input
-          type="password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="mt-1 block w-full rounded border-gray-300 shadow-sm p-2 border focus:border-blue-500 focus:ring-blue-500"
-        />
+        <label className="block text-sm font-semibold text-slate-700 mb-2">Password</label>
+        <div className="relative">
+          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <Lock className="h-5 w-5" />
+          </div>
+          <input
+            type="password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="input-field pl-11"
+            placeholder="••••••••"
+          />
+        </div>
       </div>
-      <button
-        type="submit"
-        disabled={isLoading}
-        className="w-full flex justify-center py-2 px-4 border border-transparent rounded shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50"
-      >
-        {isLoading ? 'Signing in...' : 'Sign in'}
-      </button>
+
+      <div className="pt-2">
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="btn-primary w-full py-3.5 text-base"
+        >
+          {isLoading ? (
+            <>
+              <Loader2 className="animate-spin -ml-1 mr-2 h-5 w-5" />
+              Authenticating...
+            </>
+          ) : (
+            'Sign In to POS'
+          )}
+        </button>
+      </div>
+
+      <div className="text-center mt-6">
+        <p className="text-xs text-slate-500 font-medium">
+          Secure access restricted to authorized personnel only.
+        </p>
+      </div>
     </form>
   );
 }

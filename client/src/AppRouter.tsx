@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast';
 import { useAuth } from './contexts/AuthContext';
 
 import LoginPage from './pages/LoginPage';
+import AdminLayout from './components/admin/AdminLayout';
 import KDSPage from './pages/kds/KDSPage';
 import AdminDashboard from './pages/admin/Dashboard';
 import AdminCategories from './pages/admin/Categories';
@@ -37,14 +38,16 @@ export default function AppRouter() {
         <Route path="/kds" element={<KDSPage />} />
         
         {/* ADMIN ROUTES */}
-        <Route path="/admin" element={<ProtectedRoute allowedRoles={['ADMIN']}><AdminDashboard /></ProtectedRoute>} />
-        <Route path="/admin/categories" element={<ProtectedRoute allowedRoles={['ADMIN']}><AdminCategories /></ProtectedRoute>} />
-        <Route path="/admin/products" element={<ProtectedRoute allowedRoles={['ADMIN']}><AdminProducts /></ProtectedRoute>} />
-        <Route path="/admin/tables" element={<ProtectedRoute allowedRoles={['ADMIN']}><AdminTables /></ProtectedRoute>} />
-        <Route path="/admin/payment-methods" element={<ProtectedRoute allowedRoles={['ADMIN']}><AdminPaymentMethods /></ProtectedRoute>} />
-        <Route path="/admin/coupons" element={<ProtectedRoute allowedRoles={['ADMIN']}><AdminCoupons /></ProtectedRoute>} />
-        <Route path="/admin/employees" element={<ProtectedRoute allowedRoles={['ADMIN']}><AdminEmployees /></ProtectedRoute>} />
-        <Route path="/admin/reports" element={<ProtectedRoute allowedRoles={['ADMIN']}><AdminReports /></ProtectedRoute>} />
+        <Route path="/admin" element={<ProtectedRoute allowedRoles={['ADMIN']}><AdminLayout /></ProtectedRoute>}>
+          <Route index element={<AdminDashboard />} />
+          <Route path="categories" element={<AdminCategories />} />
+          <Route path="products" element={<AdminProducts />} />
+          <Route path="tables" element={<AdminTables />} />
+          <Route path="payment-methods" element={<AdminPaymentMethods />} />
+          <Route path="coupons" element={<AdminCoupons />} />
+          <Route path="employees" element={<AdminEmployees />} />
+          <Route path="reports" element={<AdminReports />} />
+        </Route>
 
         {/* POS ROUTES */}
         <Route path="/pos/tables" element={<ProtectedRoute allowedRoles={['ADMIN', 'EMPLOYEE']}><PosTables /></ProtectedRoute>} />

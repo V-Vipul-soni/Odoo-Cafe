@@ -4,10 +4,13 @@ import { floorApi, tableApi } from '../../api/table.api';
 import { useNavigate } from 'react-router-dom';
 import { useRealtimeTables } from '../../hooks/useRealtimeTables';
 import { SocketStatus } from '../../components/common/SocketStatus';
+import { useAuth } from '../../contexts/AuthContext';
+import { LogOut } from 'lucide-react';
 
 export default function PosTables() {
   useRealtimeTables();
   const navigate = useNavigate();
+  const { logout, user } = useAuth();
   const [selectedFloorId, setSelectedFloorId] = useState<string | null>(null);
 
   // Fetch structure only once or rarely
@@ -55,15 +58,44 @@ export default function PosTables() {
             </div>
             <p className="text-sm font-semibold text-slate-500">Tap a table to begin or resume an order</p>
           </div>
-          <div className="flex items-center gap-6 bg-slate-50 px-5 py-2.5 rounded-full border border-slate-100 shadow-inner">
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)] animate-pulse" />
-              <span className="text-sm font-bold text-slate-700 uppercase tracking-wider">Available</span>
+          <div className="flex items-center gap-6">
+            <div className="flex items-center gap-6 bg-slate-50 px-5 py-2.5 rounded-full border border-slate-100 shadow-inner">
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)] animate-pulse" />
+                <span className="text-sm font-bold text-slate-700 uppercase tracking-wider">Available</span>
+              </div>
+              <div className="w-px h-5 bg-slate-200" />
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]" />
+                <span className="text-sm font-bold text-slate-700 uppercase tracking-wider">Occupied</span>
+              </div>
             </div>
-            <div className="w-px h-5 bg-slate-200" />
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]" />
-              <span className="text-sm font-bold text-slate-700 uppercase tracking-wider">Occupied</span>
+            
+            {/* User Info, KDS Link & Logout */}
+            <div className="flex items-center gap-3 pl-4 border-l border-slate-200">
+              <button
+                onClick={() => navigate('/kds')}
+                className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-full bg-orange-50 text-orange-600 font-bold hover:bg-orange-100 transition-colors"
+                title="Kitchen Display System"
+              >
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                </svg>
+                KDS
+              </button>
+              
+              <div className="text-right hidden md:block pl-2">
+                <p className="text-sm font-bold text-slate-900 leading-tight">{user?.name}</p>
+                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{user?.role}</p>
+              </div>
+              
+              <button 
+                onClick={() => logout()}
+                className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-red-50 hover:text-red-600 transition-colors"
+                title="Log Out"
+              >
+                <LogOut className="w-5 h-5" />
+              </button>
             </div>
           </div>
         </div>

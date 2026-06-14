@@ -27,3 +27,4 @@ Thumbs.db
 server/src/verify-coupons.ts
 server/src/test-zod.ts
 server/scripts/
+server/check-orders.ts

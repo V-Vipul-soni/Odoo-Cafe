@@ -24,10 +24,10 @@ export const reportService = {
     const result: any[] = await prisma.$queryRaw`
       SELECT 
         COUNT(id) as "orderCount",
-        COALESCE(SUM(CASE WHEN status = 'PAID' THEN "grandTotal" ELSE 0 END), 0) as "totalRevenue",
-        COALESCE(AVG(CASE WHEN status = 'PAID' THEN "grandTotal" ELSE NULL END), 0) as "averageOrderValue",
-        COUNT(CASE WHEN status = 'PAID' THEN 1 END) as "paidOrderCount",
-        COUNT(CASE WHEN status = 'CANCELLED' THEN 1 END) as "cancelledOrderCount"
+        COALESCE(SUM(CASE WHEN status::text = 'PAID' THEN "grandTotal" ELSE 0 END), 0) as "totalRevenue",
+        COALESCE(AVG(CASE WHEN status::text = 'PAID' THEN "grandTotal" ELSE NULL END), 0) as "averageOrderValue",
+        COUNT(CASE WHEN status::text = 'PAID' THEN 1 END) as "paidOrderCount",
+        COUNT(CASE WHEN status::text = 'CANCELLED' THEN 1 END) as "cancelledOrderCount"
       FROM "Order"
       WHERE "createdAt" >= ${start} AND "createdAt" <= ${end};
     `;
@@ -56,7 +56,7 @@ export const reportService = {
       JOIN "Order" o ON oi."orderId" = o.id
       JOIN "Product" p ON oi."productId" = p.id
       JOIN "Category" c ON p."categoryId" = c.id
-      WHERE o.status = 'PAID' AND o."createdAt" >= ${start} AND o."createdAt" <= ${end}
+      WHERE o.status::text = 'PAID' AND o."createdAt" >= ${start} AND o."createdAt" <= ${end}
       GROUP BY p.id, c.name, c."colorHex"
       ORDER BY revenue DESC
       LIMIT ${limit};
@@ -85,7 +85,7 @@ export const reportService = {
       JOIN "Order" o ON oi."orderId" = o.id
       JOIN "Product" p ON oi."productId" = p.id
       JOIN "Category" c ON p."categoryId" = c.id
-      WHERE o.status = 'PAID' AND o."createdAt" >= ${start} AND o."createdAt" <= ${end}
+      WHERE o.status::text = 'PAID' AND o."createdAt" >= ${start} AND o."createdAt" <= ${end}
       GROUP BY c.id
       ORDER BY revenue DESC;
     `;
@@ -117,7 +117,7 @@ export const reportService = {
               COUNT(id) as "orderCount",
               COALESCE(SUM("grandTotal"), 0) as revenue
             FROM "Order"
-            WHERE status = 'PAID' AND "createdAt" >= ${start} AND "createdAt" <= ${end}
+            WHERE status::text = 'PAID' AND "createdAt" >= ${start} AND "createdAt" <= ${end}
             GROUP BY "timeBucket"
             ORDER BY "timeBucket" ASC;
           `
@@ -127,7 +127,7 @@ export const reportService = {
               COUNT(id) as "orderCount",
               COALESCE(SUM("grandTotal"), 0) as revenue
             FROM "Order"
-            WHERE status = 'PAID' AND "createdAt" >= ${start} AND "createdAt" <= ${end}
+            WHERE status::text = 'PAID' AND "createdAt" >= ${start} AND "createdAt" <= ${end}
             GROUP BY "timeBucket"
             ORDER BY "timeBucket" ASC;
           `
